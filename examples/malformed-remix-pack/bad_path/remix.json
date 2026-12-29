@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Malformed Path Traversal Pack",
+  "game_id": "example-game-us",
+  "overrides": [
+    {
+      "target_path": "oam/tile/0001",
+      "vox_path": "../../outside.vox"
+    }
+  ]
+}

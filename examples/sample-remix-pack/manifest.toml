@@ -1,0 +1,25 @@
+format_version = 1
+id = "example.visual-remix"
+version = "1.0.0"
+name = "Example Visual Remix"
+author = "RetroPortingToolKit Sample"
+description = "Small public data-only visual remix package with no private game content."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "example-game-us"
+rom_sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+[[feature]]
+id = "visual-remix"
+name = "Visual Remix (Sample)"
+description = "Demonstrates a data-only visual remix pack driven through the Mods tab."
+group = "Display"
+default_enabled = false
+presentation_only = true
+
+[[plugin]]
+feature = "visual-remix"
+id = "snesrecomp.visual_remix"

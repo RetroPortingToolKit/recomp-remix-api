@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "Example Game - Public Sample Remix Pack",
+  "game_id": "example-game-us",
+  "hud": {
+    "layer_ids": [2],
+    "rect": [0, 0, 256, 24],
+    "widescreen_left_col": 0,
+    "widescreen_right_col": 0
+  },
+  "overrides": [
+    {
+      "target_path": "world/atmosphere",
+      "hd_scale": 2,
+      "gain_r": 1.05,
+      "gain_g": 1.02,
+      "gain_b": 0.98,
+      "exposure": 1.04,
+      "ambient_darkness": 0.10,
+      "bloom_strength": 0.25,
+      "vignette": 0.12
+    }
+  ]
+}

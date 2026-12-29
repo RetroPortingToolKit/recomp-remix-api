@@ -34,7 +34,7 @@ extern "C" {
  * RrmxCreateDesc.api_version. */
 #define RECOMP_REMIX_API_VERSION_MAJOR 1u
 #define RECOMP_REMIX_API_VERSION_MINOR 0u
-#define RECOMP_REMIX_API_VERSION_PATCH 0u
+#define RECOMP_REMIX_API_VERSION_PATCH 1u
 #define RECOMP_REMIX_API_VERSION                                              \
   (((RECOMP_REMIX_API_VERSION_MAJOR) << 16) |                                 \
    ((RECOMP_REMIX_API_VERSION_MINOR) << 8) |                                  \
@@ -217,8 +217,9 @@ typedef struct RrmxFrame3D {
   const uint32_t *hud_mask_argb;
 } RrmxFrame3D;
 
-/* Compile-time / build capability queries. These perform no disk I/O and emit
- * no log output. */
+/* Compile-time / build capability queries. These perform no disk I/O, do not
+ * probe or load GPU drivers, and emit no log output. Runtime GPU availability
+ * is checked lazily by rrmx_api_platform_supported(). */
 uint32_t rrmx_api_version(void);
 void rrmx_api_get_build_info(RrmxBuildInfo *out);
 bool rrmx_api_core_present(void);

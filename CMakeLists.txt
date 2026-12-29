@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(recomp_remix_api VERSION 1.0.0 LANGUAGES C)
+project(recomp_remix_api VERSION 1.0.1 LANGUAGES C)
 
 include(CTest)
 

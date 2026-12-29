@@ -278,8 +278,8 @@ void rrmx_api_get_build_info(RrmxBuildInfo *out) {
   out->api_version = RECOMP_REMIX_API_VERSION;
   out->core_present = true;
   out->platform_supported = true;
-  out->core_version = "sample-1.0.0";
-  out->version_tag = "remix-sample-1.0.0";
+  out->core_version = "sample-1.0.1";
+  out->version_tag = "remix-sample-1.0.1";
   out->default_backend = "sample-cpu";
   out->compiled_backends_mask = RRMX_BACKEND_MASK_NONE;
 }

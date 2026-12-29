@@ -11,7 +11,7 @@ never silently link an incompatible core or load an unknown package format.
 ```c
 #define RECOMP_REMIX_API_VERSION_MAJOR 1u
 #define RECOMP_REMIX_API_VERSION_MINOR 0u
-#define RECOMP_REMIX_API_VERSION_PATCH 0u
+#define RECOMP_REMIX_API_VERSION_PATCH 1u
 #define RECOMP_REMIX_API_VERSION \
   (((RECOMP_REMIX_API_VERSION_MAJOR) << 16) | \
    ((RECOMP_REMIX_API_VERSION_MINOR) << 8) | \
@@ -32,7 +32,7 @@ mismatched core fails the build immediately instead of misbehaving at runtime.
 ## 2. Tag Matching Rule (`recomp-remix-api` <-> `recomp-remix-core`)
 
 - `recomp-remix-api` releases are tagged `api-v<MAJOR>.<MINOR>.<PATCH>` (for
-  example, `api-v1.0.0`).
+  example, `api-v1.0.0`, `api-v1.0.1`).
 - `recomp-remix-core` releases are tagged `core-v<API_MAJOR>.<API_MINOR>.<CORE_PATCH>`
   (for example, `core-v1.0.0`, `core-v1.0.1`).
 - **Matching rule:** A `recomp-remix-core` tag `core-vX.Y.*` matches and builds

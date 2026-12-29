@@ -127,6 +127,90 @@ static bool sample_join_confined(const char *root, const char *rel,
   return true;
 }
 
+static const char *sample_json_skip_ws(const char *p) {
+  while (p && *p && isspace((unsigned char)*p)) p++;
+  return p;
+}
+
+static const char *sample_json_skip_string(const char *p) {
+  if (!p || *p != '"') return NULL;
+  p++;
+  while (*p) {
+    if (*p == '\\') {
+      p++;
+      if (!*p) return NULL;
+      p++;
+    } else if (*p == '"') {
+      return p + 1;
+    } else {
+      p++;
+    }
+  }
+  return NULL;
+}
+
+static const char *sample_json_skip_compound(const char *p, char open_c, char close_c) {
+  if (!p || *p != open_c) return NULL;
+  p++;
+  int depth = 1;
+  while (*p && depth > 0) {
+    if (*p == '"') {
+      p = sample_json_skip_string(p);
+      if (!p) return NULL;
+      continue;
+    }
+    if (*p == open_c) depth++;
+    else if (*p == close_c) depth--;
+    p++;
+  }
+  return depth == 0 ? p : NULL;
+}
+
+static const char *sample_json_skip_value(const char *p) {
+  p = sample_json_skip_ws(p);
+  if (!p || !*p) return NULL;
+  if (*p == '"') return sample_json_skip_string(p);
+  if (*p == '{') return sample_json_skip_compound(p, '{', '}');
+  if (*p == '[') return sample_json_skip_compound(p, '[', ']');
+  if (strncmp(p, "true", 4) == 0) return p + 4;
+  if (strncmp(p, "false", 5) == 0) return p + 5;
+  if (strncmp(p, "null", 4) == 0) return p + 4;
+  if (*p == '-' || isdigit((unsigned char)*p)) {
+    char *end = NULL;
+    (void)strtod(p, &end);
+    return (end && end != p) ? end : NULL;
+  }
+  return NULL;
+}
+
+static bool sample_json_validate_object(const char *text) {
+  const char *p = sample_json_skip_ws(text);
+  if (!p || *p != '{') return false;
+  p++;
+  bool expect_key_or_end = true;
+  for (;;) {
+    p = sample_json_skip_ws(p);
+    if (!p || !*p) return false;
+    if (*p == '}') {
+      p = sample_json_skip_ws(p + 1);
+      return p && *p == '\0';
+    }
+    if (!expect_key_or_end) {
+      if (*p != ',') return false;
+      p = sample_json_skip_ws(p + 1);
+      if (!p || *p == '}') return false;
+    }
+    if (*p != '"') return false;
+    p = sample_json_skip_string(p);
+    if (!p) return false;
+    p = sample_json_skip_ws(p);
+    if (!p || *p != ':') return false;
+    p = sample_json_skip_value(p + 1);
+    if (!p) return false;
+    expect_key_or_end = false;
+  }
+}
+
 static bool sample_json_find_key(const char *json, const char *key, const char **out_val) {
   char pat[128];
   int n = snprintf(pat, sizeof(pat), "\"%s\"", key);
@@ -147,8 +231,10 @@ static bool sample_json_int(const char *json, const char *key, int *out) {
   if (!sample_json_find_key(json, key, &v)) return false;
   if (!(*v == '-' || isdigit((unsigned char)*v))) return false;
   char *end = NULL;
-  long parsed = strtol(v, &end, 10);
-  if (end == v) return false;
+  errno = 0;
+  long long parsed = strtoll(v, &end, 10);
+  if (end == v || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX) return false;
+  if (*end == '.' || *end == 'e' || *end == 'E') return false;
   *out = (int)parsed;
   return true;
 }
@@ -251,11 +337,9 @@ RrmxStatus rrmx_api_create(const RrmxCreateDesc *desc, RrmxContext **out_ctx,
   fclose(f);
   buf[got] = '\0';
 
-  const char *p = buf;
-  while (*p && isspace((unsigned char)*p)) p++;
-  if (*p != '{') {
+  if (!sample_json_validate_object(buf)) {
     free(buf);
-    sample_err(err_buf, err_cap, "malformed remix JSON (expected object)");
+    sample_err(err_buf, err_cap, "malformed remix JSON (expected valid complete object)");
     return RRMX_STATUS_PACKAGE_INVALID;
   }
 

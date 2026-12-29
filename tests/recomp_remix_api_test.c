@@ -128,6 +128,25 @@ int main(void) {
     CHECK(ctx == NULL);
   }
 
+  /* 5b. Truncated JSON object must fail closed. */
+  {
+    const char *trunc_path = "rrmx_truncated_test.json";
+    FILE *tf = fopen(trunc_path, "wb");
+    CHECK(tf != NULL);
+    const char *trunc_json = "{\"schema_version\":1,\"game_id\":\"example-game-us\"";
+    CHECK(fwrite(trunc_json, 1u, strlen(trunc_json), tf) == strlen(trunc_json));
+    fclose(tf);
+
+    RrmxCreateDesc desc = make_desc(".", trunc_path, "example-game-us");
+    RrmxContext *ctx = NULL;
+    err[0] = '\0';
+    RrmxStatus st = rrmx_api_create(&desc, &ctx, err, sizeof(err));
+    (void)remove(trunc_path);
+    CHECK(st == RRMX_STATUS_PACKAGE_INVALID);
+    CHECK(ctx == NULL);
+    CHECK(err[0] != '\0');
+  }
+
   /* 6. Mismatched game_id fails closed. */
   {
     RrmxCreateDesc desc = make_desc(RRMX_TEST_EXAMPLES_DIR "/sample-remix-pack",
